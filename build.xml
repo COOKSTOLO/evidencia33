@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project name="Calculadora_IMC" default="war" basedir=".">
+
+    <description>Calculadora IMC - Spring MVC + REST - Evidencia 3</description>
+
+    <!-- ============================================================
+         PROPIEDADES
+    ============================================================ -->
+    <property name="src.dir"        value="src"/>
+    <property name="web.dir"        value="web"/>
+    <property name="lib.dir"        value="${web.dir}/WEB-INF/lib"/>
+    <property name="libprov.dir"    value="lib-provided"/>
+    <property name="build.dir"      value="build"/>
+    <property name="dist.dir"       value="dist"/>
+    <property name="classes.dir"    value="${build.dir}/WEB-INF/classes"/>
+    <property name="war.name"       value="Calculadora_IMC.war"/>
+    <property name="tomcat.home"    value="E:\apache-tomcat-9.0.117-windows-x64\apache-tomcat-9.0.117"/>
+    <property name="app.url"        value="http://localhost:8080/Calculadora_IMC/"/>
+
+    <!-- ============================================================
+         CLASSPATH DE COMPILACION
+    ============================================================ -->
+    <path id="compile.classpath">
+        <fileset dir="${lib.dir}"     includes="**/*.jar"/>
+        <fileset dir="${libprov.dir}" includes="**/*.jar"/>
+    </path>
+
+    <!-- ============================================================
+         TARGETS
+    ============================================================ -->
+    <target name="init">
+        <mkdir dir="${build.dir}"/>
+        <mkdir dir="${classes.dir}"/>
+        <mkdir dir="${dist.dir}"/>
+    </target>
+
+    <target name="compile" depends="init"
+            description="Compila las clases Java">
+        <javac srcdir="${src.dir}"
+               destdir="${classes.dir}"
+               classpathref="compile.classpath"
+               source="1.8"
+               target="1.8"
+               encoding="UTF-8"
+               includeantruntime="false"
+               debug="true"/>
+    </target>
+
+    <target name="war" depends="compile"
+            description="Genera el archivo WAR desplegable">
+        <!-- Copia el contenido web -->
+        <copy todir="${build.dir}">
+            <fileset dir="${web.dir}"/>
+        </copy>
+        <!-- Copia las clases compiladas -->
+        <copy todir="${build.dir}/WEB-INF/classes">
+            <fileset dir="${classes.dir}"/>
+        </copy>
+        <!-- Empaqueta como WAR -->
+        <jar destfile="${dist.dir}/${war.name}"
+             basedir="${build.dir}"
+             compress="true"/>
+        <echo message="WAR generado: ${dist.dir}/${war.name}"/>
+    </target>
+
+    <target name="clean" description="Elimina los archivos de build">
+        <delete dir="${build.dir}"/>
+        <delete dir="${dist.dir}"/>
+    </target>
+
+    <target name="rebuild" depends="clean, war"
+            description="Limpia y recompila todo"/>
+
+    <target name="dist" depends="war"
+            description="Genera el archivo WAR (alias para NetBeans)"/>
+
+    <target name="run" depends="dist"
+            description="Despliega en Tomcat y abre el navegador">
+        <copy file="${dist.dir}/${war.name}"
+              todir="${tomcat.home}/webapps"
+              overwrite="true"/>
+        <exec executable="cmd" osfamily="windows" spawn="true">
+            <env key="CATALINA_HOME" value="${tomcat.home}"/>
+            <env key="JAVA_HOME" value="${java.home}"/>
+            <arg value="/c"/>
+            <arg value="${tomcat.home}\bin\startup.bat"/>
+        </exec>
+        <sleep seconds="5"/>
+        <exec executable="cmd" osfamily="windows" spawn="true">
+            <arg value="/c"/>
+            <arg value="start"/>
+            <arg value="${app.url}"/>
+        </exec>
+        <echo message="Aplicacion desplegada en: ${app.url}"/>
+    </target>
+
+    <target name="javadoc" description="Genera la documentación Javadoc">
+        <mkdir dir="${dist.dir}/javadoc"/>
+        <javadoc sourcepath="${src.dir}"
+                 destdir="${dist.dir}/javadoc"
+                 classpathref="compile.classpath"
+                 encoding="UTF-8"
+                 author="true"
+                 version="true"
+                 use="true"
+                 windowtitle="Calculadora IMC"/>
+        <echo message="Javadoc generado en: ${dist.dir}/javadoc"/>
+    </target>
+
+</project>
